@@ -12,33 +12,39 @@ interface FAQItem {
 const faqs: FAQItem[] = [
   {
     id: 1,
-    question: 'Kiralama süresi ne kadardır?',
-    answer: 'Standart kiralama süresi 3 gündür. Gelinlik almadan 1 gün öncesi, gelinlik günü ve sonrası olmak üzere. Daha uzun süre kiralamak istiyorsanız bize başvurabilirsiniz.'
+    question: 'Randevu almak zorunlu mu?',
+    answer:
+      'Yoğunluğa göre değişebilir. En iyi deneyim için randevu öneririz. WhatsApp üzerinden hızlıca saat ayarlayabilir veya bizi arayabilirsiniz.'
   },
   {
     id: 2,
-    question: 'Özel tasarım gelinlik için ne kadar zaman gereklidir?',
-    answer: 'Özel tasarım gelinlikler için ortalama 4-6 hafta süre gerekmektedir. Siparişin aciliyet durumuna göre bu süre değişebilir. Randevu alıp tasarımcımızla konuşabilirsiniz.'
+    question: 'Cilt bakımı ne kadar sürer?',
+    answer:
+      'Cilt tipinize ve uygulanacak protokole göre değişir. Ortalama 45-75 dakika arası sürer. İlk ziyarette cilt analizi yapıp size uygun planı belirliyoruz.'
   },
   {
     id: 3,
-    question: 'Ölçü alma işlemi ücretsiz mi?',
-    answer: 'Evet, ilk ölçü alma işlemi ve konsültasyon tamamen ücretsizdir. Sadece ürün seçimi veya özel tasarım hizmetini kullandığınızda ücret ödersiniz.'
+    question: 'Lazer epilasyon kaç seans sürer?',
+    answer:
+      'Seans sayısı bölgeye, kıl yapısına ve cilt tipine göre değişir. Genellikle 6-10 seans arası planlanır. Ücretsiz ön değerlendirme ile size özel seans planı oluşturuyoruz.'
   },
   {
     id: 4,
-    question: 'Kiralanan gelinlik iade etmeden önce temizlik gerekli mi?',
-    answer: 'Hayır, kiralanan gelinliklerin temizliği bizim tarafımızdan yapılır. Gelinliği istediğiniz şekilde iade edebilirsiniz. Ancak ağır hasar durumunda hasar bedeli alınabilir.'
+    question: 'Kaş laminasyon / kirpik lifting kalıcılığı ne kadar?',
+    answer:
+      'Kalıcılık kişisel bakım rutininize göre değişir. Ortalama 4-6 hafta arası etkisini korur. Uygulama sonrası bakım önerilerini sizinle paylaşıyoruz.'
   },
   {
     id: 5,
-    question: 'Alterasyonlar (boy, uyum vb.) yapılabilir mi?',
-    answer: 'Evet, hem kiralama hem de satış gelinlikleri için alterasyon hizmeti sunmaktayız. Tasarımcımızla görüşerek uygun çözümleri belirleyebilirsiniz.'
+    question: 'Kalıcı makyaj (microblading) işlemi acıtır mı?',
+    answer:
+      'İşlem sırasında konforu artırmak için lokal anestezik ürünler kullanılır. Hassasiyet kişiden kişiye değişir. Ön çizim ve onay sonrası uygulamaya geçiyoruz.'
   },
   {
     id: 6,
     question: 'Ödeme seçenekleri nelerdir?',
-    answer: 'Kredi kartı, banka transferi ve nakit ödeme seçenekleri mevcut. Özel tasarım gelinlikler için %50 peşinat, %50 teslim sırasında ödeme yapılır.'
+    answer:
+      'Nakit, kredi/banka kartı ve banka transferi ile ödeme yapabilirsiniz. Paket hizmetlerde dönemsel kampanyalarımız olabiliyor; güncel fiyat ve kampanyalar için bize ulaşın.'
   }
 ]
 
@@ -57,7 +63,7 @@ export function FAQSection() {
         >
           <h2 className="text-5xl font-serif font-bold mb-6">Sık Sorulan Sorular</h2>
           <p className="text-gray-600 text-lg">
-            Marlenqa Couture hakkında merak edilen soruların cevaplarını bulabilirsiniz.
+            Estetik ve güzellik hizmetlerimiz hakkında merak edilen soruların cevaplarını burada bulabilirsiniz.
           </p>
         </motion.div>
 

@@ -12,7 +12,9 @@ type SortOption = 'featured' | 'price-low' | 'price-high' | 'newest'
 
 export default function KoleksiyonPage() {
   const [search, setSearch] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState<'all' | 'kiralama' | 'ozel-dikim'>('all')
+  const [selectedCategory, setSelectedCategory] = useState<
+    'all' | 'cilt' | 'epilasyon' | 'kas-kirpik' | 'kalici-makyaj' | 'el-ayak'
+  >('all')
   const [selectedColor, setSelectedColor] = useState<string | null>(null)
   const [selectedSize, setSelectedSize] = useState<string | null>(null)
   const [sortBy, setSortBy] = useState<SortOption>('featured')
@@ -43,7 +45,7 @@ export default function KoleksiyonPage() {
         result.sort((a, b) => b.priceFrom - a.priceFrom)
         break
       case 'newest':
-        result.reverse()
+        result = [...result].reverse()
         break
       case 'featured':
       default:
@@ -80,6 +82,15 @@ export default function KoleksiyonPage() {
     setSelectedSize(null)
   }
 
+  const getCategoryLabel = (cat: typeof selectedCategory) => {
+    if (cat === 'all') return 'Tümü'
+    if (cat === 'cilt') return 'Cilt Bakımı'
+    if (cat === 'epilasyon') return 'Epilasyon'
+    if (cat === 'kas-kirpik') return 'Kaş & Kirpik'
+    if (cat === 'kalici-makyaj') return 'Kalıcı Makyaj'
+    return 'El & Ayak'
+  }
+
   const FiltersContent = (
     <div className="space-y-6">
       {/* Search */}
@@ -87,10 +98,10 @@ export default function KoleksiyonPage() {
         <label className="block text-sm font-semibold mb-3">Ara</label>
         <input
           type="text"
-          placeholder="Ürün adı..."
+          placeholder="Hizmet adı..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose"
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500"
         />
       </div>
 
@@ -98,17 +109,17 @@ export default function KoleksiyonPage() {
       <div>
         <label className="block text-sm font-semibold mb-3">Kategori</label>
         <div className="space-y-2">
-          {(['all', 'kiralama', 'ozel-dikim'] as const).map((cat) => (
+          {(['all', 'cilt', 'epilasyon', 'kas-kirpik', 'kalici-makyaj', 'el-ayak'] as const).map((cat) => (
             <label key={cat} className="flex items-center cursor-pointer">
               <input
                 type="radio"
                 name="category"
                 checked={selectedCategory === cat}
                 onChange={() => setSelectedCategory(cat)}
-                className="w-4 h-4 text-rose"
+                className="w-4 h-4 text-rose-500"
               />
               <span className="ml-3 text-sm">
-                {cat === 'all' ? 'Tümü' : cat === 'kiralama' ? 'Kiralama' : 'Özel Dikim'}
+                {getCategoryLabel(cat)}
               </span>
             </label>
           ))}
@@ -117,7 +128,7 @@ export default function KoleksiyonPage() {
 
       {/* Color Filter */}
       <div>
-        <label className="block text-sm font-semibold mb-3">Renk</label>
+        <label className="block text-sm font-semibold mb-3">Seçenek</label>
         <div className="space-y-2">
           {allColors.map((color) => (
             <label key={color} className="flex items-center cursor-pointer">
@@ -125,7 +136,7 @@ export default function KoleksiyonPage() {
                 type="checkbox"
                 checked={selectedColor === color}
                 onChange={() => setSelectedColor(selectedColor === color ? null : color)}
-                className="w-4 h-4 text-rose"
+                className="w-4 h-4 text-rose-500"
               />
               <span className="ml-3 text-sm">{color}</span>
             </label>
@@ -135,7 +146,7 @@ export default function KoleksiyonPage() {
 
       {/* Size Filter */}
       <div>
-        <label className="block text-sm font-semibold mb-3">Beden</label>
+        <label className="block text-sm font-semibold mb-3">Bölge / Paket</label>
         <div className="space-y-2">
           {allSizes.map((size) => (
             <label key={size} className="flex items-center cursor-pointer">
@@ -143,7 +154,7 @@ export default function KoleksiyonPage() {
                 type="checkbox"
                 checked={selectedSize === size}
                 onChange={() => setSelectedSize(selectedSize === size ? null : size)}
-                className="w-4 h-4 text-rose"
+                className="w-4 h-4 text-rose-500"
               />
               <span className="ml-3 text-sm">{size}</span>
             </label>
@@ -154,7 +165,7 @@ export default function KoleksiyonPage() {
       {/* Clear Filters */}
       <button
         onClick={clearFilters}
-        className="w-full text-center text-sm text-rose hover:text-rose/80 font-medium transition-colors"
+        className="w-full text-center text-sm text-rose-500 hover:text-rose-600 font-medium transition-colors"
       >
         Filtreleri Temizle
       </button>
@@ -173,9 +184,9 @@ export default function KoleksiyonPage() {
             transition={{ duration: 0.6 }}
             className="mb-12"
           >
-            <h1 className="text-3xl md:text-5xl font-serif font-bold mb-3 md:mb-4">Koleksiyon</h1>
+            <h1 className="text-3xl md:text-5xl font-serif font-bold mb-3 md:mb-4">Hizmetlerimiz</h1>
             <p className="text-gray-600 text-lg">
-              {filteredProducts.length} ürün bulundu
+              {filteredProducts.length} hizmet bulundu
             </p>
           </motion.div>
 
@@ -217,7 +228,7 @@ export default function KoleksiyonPage() {
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-rose text-sm"
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 text-sm"
                 >
                   <option value="featured">Öne Çıkanlar</option>
                   <option value="price-low">En Ucuz</option>
@@ -233,7 +244,7 @@ export default function KoleksiyonPage() {
                   <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as SortOption)}
-                    className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose"
+                    className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500"
                   >
                     <option value="featured">Öne Çıkanlar</option>
                     <option value="price-low">En Ucuz</option>
@@ -263,43 +274,42 @@ export default function KoleksiyonPage() {
                               alt={product.name}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                             />
-                            <div className="absolute top-4 right-4 bg-black/70 text-white px-4 py-2 rounded-full text-xs font-semibold">
-                              {product.category === 'kiralama' ? 'Kiralama' : 'Özel Dikim'}
-                            </div>
+                          <div className="absolute top-4 right-4 bg-black/70 text-white px-4 py-2 rounded-full text-xs font-semibold">
+                            {product.category === 'cilt'
+                              ? 'Cilt Bakımı'
+                              : product.category === 'epilasyon'
+                                ? 'Epilasyon'
+                                : product.category === 'kas-kirpik'
+                                  ? 'Kaş & Kirpik'
+                                  : product.category === 'kalici-makyaj'
+                                    ? 'Kalıcı Makyaj'
+                                    : 'El & Ayak'}
+                          </div>
                           </div>
 
                           {/* Content */}
-                          <h3 className="text-xl font-serif font-bold mb-2 group-hover:text-rose transition-colors">
+                          <h3 className="text-xl font-serif font-bold mb-2 group-hover:text-rose-500 transition-colors">
                             {product.name}
                           </h3>
                           <p className="text-gray-600 text-sm mb-4">
                             {product.description.substring(0, 60)}...
                           </p>
 
-                          {/* Colors */}
-                          <div className="flex gap-2 mb-4">
-                            {product.colors.map((color) => (
-                              <div key={color} className="flex items-center gap-1">
-                                <div
-                                  className="w-4 h-4 rounded-full border border-gray-300"
-                                  style={{
-                                    backgroundColor:
-                                      color === 'Beyaz' ? '#FFFFFF' :
-                                      color === 'Krem' ? '#FFF8E7' :
-                                      color === 'Pudra' ? '#F8DDD8' :
-                                      color === 'Gümüş' ? '#D3D3D3' :
-                                      color === 'Peach' ? '#FDBCB4' :
-                                      color === 'Altın' ? '#FFD700' : '#E0E0E0'
-                                  }}
-                                  title={color}
-                                />
-                              </div>
+                          {/* Options */}
+                          <div className="flex flex-wrap gap-2 mb-4">
+                            {product.colors.slice(0, 3).map((opt) => (
+                              <span
+                                key={opt}
+                                className="inline-flex items-center rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700"
+                              >
+                                {opt}
+                              </span>
                             ))}
                           </div>
 
                           <div className="flex items-end justify-between">
                             <div>
-                              <p className="text-gray-500 text-sm">Başlangıç fiyatı</p>
+                              <p className="text-gray-500 text-sm">Hizmet başlangıç fiyatı</p>
                               <p className="text-2xl font-serif font-bold">₺{product.priceFrom.toLocaleString('tr-TR')}</p>
                             </div>
                             <motion.button
@@ -316,7 +326,7 @@ export default function KoleksiyonPage() {
                 </div>
               ) : (
                 <div className="text-center py-20">
-                  <p className="text-gray-600 text-lg">Arama kriterlerinize uygun ürün bulunamadı.</p>
+                  <p className="text-gray-600 text-lg">Arama kriterlerinize uygun hizmet bulunamadı.</p>
                   <button
                     onClick={() => {
                       setSearch('')
@@ -324,7 +334,7 @@ export default function KoleksiyonPage() {
                       setSelectedColor(null)
                       setSelectedSize(null)
                     }}
-                    className="mt-4 text-rose hover:text-rose/80 font-medium transition-colors"
+                    className="mt-4 text-rose-500 hover:text-rose-600 font-medium transition-colors"
                   >
                     Filtreleri Sıfırla
                   </button>

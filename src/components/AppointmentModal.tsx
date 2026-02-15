@@ -13,8 +13,10 @@ export function AppointmentModal({ isOpen, onClose }: AppointmentModalProps) {
     name: '',
     email: '',
     phone: '',
+    service: '',
     date: '',
     time: '',
+    note: '',
   })
 
   const [isSubmitted, setIsSubmitted] = useState(false)
@@ -32,27 +34,18 @@ export function AppointmentModal({ isOpen, onClose }: AppointmentModalProps) {
     document.body.style.overflowX = 'hidden'
     document.documentElement.style.overflowX = 'hidden'
 
-    // Close modal if user scrolls the page (mobile swipe / scroll gesture)
-    const handleScroll = () => {
-      onClose()
-    }
-
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    window.addEventListener('touchmove', handleScroll, { passive: true })
-
     return () => {
       document.body.style.overflow = prevBodyOverflow
       document.body.style.overflowX = prevBodyOverflowX
       document.documentElement.style.overflowX = prevHtmlOverflowX
-
-      window.removeEventListener('scroll', handleScroll)
-      window.removeEventListener('touchmove', handleScroll)
     }
   }, [isOpen, onClose])
 
   const todayStr = new Date().toISOString().split('T')[0]
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
     const { name, value } = e.target
     setFormData(prev => ({
       ...prev,
@@ -75,7 +68,7 @@ export function AppointmentModal({ isOpen, onClose }: AppointmentModalProps) {
 
     // Reset form and hide thank-you after a short delay.
     setTimeout(() => {
-      setFormData({ name: '', email: '', phone: '', date: '', time: '' })
+      setFormData({ name: '', email: '', phone: '', service: '', date: '', time: '', note: '' })
       setIsSubmitted(false)
       setShowThankYou(false)
     }, 2500)
@@ -156,9 +149,9 @@ export function AppointmentModal({ isOpen, onClose }: AppointmentModalProps) {
               <div className="px-5 pb-6 pt-8 sm:p-6">
                 {!isSubmitted ? (
                   <>
-                    <h2 className="text-2xl sm:text-3xl font-serif font-bold mb-2">Randevu Al</h2>
+                    <h2 className="text-2xl sm:text-3xl font-serif font-bold mb-2">Randevu Talebi</h2>
                     <p className="text-gray-600 mb-6 text-xs sm:text-sm leading-relaxed">
-                      Lütfen bilgilerinizi girin. Hemen size dönüş yapacağız.
+                      Lütfen bilgilerinizi girin. Size en uygun saat için en kısa sürede dönüş yapacağız.
                     </p>
 
                     <form onSubmit={handleSubmit} className="space-y-4">
@@ -171,20 +164,20 @@ export function AppointmentModal({ isOpen, onClose }: AppointmentModalProps) {
                           onChange={handleChange}
                           required
                           placeholder="Adınız"
-                          className="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose"
+                          className="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold mb-2 text-gray-800">Email</label>
+                        <label className="block text-xs font-semibold mb-2 text-gray-800">E-posta</label>
                         <input
                           type="email"
                           name="email"
                           value={formData.email}
                           onChange={handleChange}
                           required
-                          placeholder="ornek@email.com"
-                          className="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose"
+                          placeholder="ornek@eposta.com"
+                          className="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500"
                         />
                       </div>
 
@@ -197,8 +190,27 @@ export function AppointmentModal({ isOpen, onClose }: AppointmentModalProps) {
                           onChange={handleChange}
                           required
                           placeholder="0530 XXX XX XX"
-                          className="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose"
+                          className="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500"
                         />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold mb-2 text-gray-800">Hizmet</label>
+                        <select
+                          name="service"
+                          value={formData.service}
+                          onChange={handleChange}
+                          required
+                          className="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500"
+                        >
+                          <option value="">Seçiniz</option>
+                          <option value="cilt">Cilt Bakımı</option>
+                          <option value="hydrafacial">Hydrafacial</option>
+                          <option value="epilasyon">Lazer Epilasyon</option>
+                          <option value="kas-kirpik">Kaş & Kirpik</option>
+                          <option value="kalici-makyaj">Kalıcı Makyaj</option>
+                          <option value="el-ayak">Manikür & Pedikür</option>
+                        </select>
                       </div>
 
                       <div>
@@ -210,7 +222,7 @@ export function AppointmentModal({ isOpen, onClose }: AppointmentModalProps) {
                           onChange={handleChange}
                           min={todayStr}
                           required
-                          className="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose"
+                          className="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500"
                         />
                       </div>
 
@@ -222,7 +234,19 @@ export function AppointmentModal({ isOpen, onClose }: AppointmentModalProps) {
                           value={formData.time}
                           onChange={handleChange}
                           required
-                          className="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose"
+                          className="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold mb-2 text-gray-800">Not (Opsiyonel)</label>
+                        <textarea
+                          name="note"
+                          value={formData.note}
+                          onChange={handleChange}
+                          placeholder="Örn: hassas cilt, istediğim işlem, uygun olduğum saat aralığı..."
+                          className="w-full px-4 py-2.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-rose-500"
+                          rows={3}
                         />
                       </div>
 

@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Dijital Showroom - Gelinlik Kiralama & Özel Tasarım',
-  description: 'Gelinlik mağazaları için demo showroom sitesi',
+  title: 'Dijital Showroom - Estetik & Güzellik Merkezi',
+  description: 'Estetik ve güzellik merkezi için modern web sitesi',
   icons: {
     icon: '/favicon.ico?v=1',
     shortcut: '/favicon.ico?v=1',

@@ -4,19 +4,19 @@ import { motion } from 'framer-motion'
 
 const features = [
   {
+    icon: '🧴',
+    title: 'Uzman Bakım',
+    description: 'Cilt tipinize uygun analiz ve profesyonel bakım protokolleri ile sağlıklı görünüm'
+  },
+  {
     icon: '✨',
-    title: 'Premium Kalite',
-    description: 'Yüksek kaliteli kumaş ve işçiliğe sahip seçkin gelinlikler'
+    title: 'Hijyen & Güven',
+    description: 'Steril ekipman, güvenli uygulama standartları ve kaliteli ürünlerle konforlu hizmet'
   },
   {
-    icon: '👗',
-    title: 'Geniş Seçim',
-    description: 'Her tarzdan, her bedenden gelinlik modelleri'
-  },
-  {
-    icon: '💍',
-    title: 'Kişiselleştirme',
-    description: 'Özel tasarım ve ölçü alımı hizmetleri'
+    icon: '🎯',
+    title: 'Kişiye Özel Plan',
+    description: 'Hedefinize göre seans planı, uygulama önerileri ve işlem sonrası bakım tavsiyeleri'
   },
 ]
 
@@ -32,10 +32,10 @@ export function WhyUsSection() {
           className="text-center mb-16"
         >
           <h2 className="text-4xl md:text-5xl font-serif font-bold mb-4">
-            Neden Dijital Showroom?
+            Neden Güzellik Merkezimiz?
           </h2>
           <p className="text-gray-600 text-lg">
-            Binlerce gelin bize güvendi
+            Binlerce danışan bize güvendi
           </p>
         </motion.div>
 

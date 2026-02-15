@@ -82,7 +82,7 @@ export function ContactForm() {
         transition={{ duration: 0.6, delay: 0.1 }}
       >
         <label htmlFor="email" className="block text-sm font-semibold mb-2">
-          Email *
+          E-posta *
         </label>
         <input
           type="email"
@@ -91,7 +91,7 @@ export function ContactForm() {
           value={formData.email}
           onChange={handleChange}
           required
-          placeholder="ornek@email.com"
+          placeholder="ornek@eposta.com"
           className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose focus:border-transparent transition-all"
         />
       </motion.div>
@@ -135,10 +135,14 @@ export function ContactForm() {
           className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose focus:border-transparent transition-all"
         >
           <option value="">Konu seçiniz</option>
-          <option value="randevu">Randevu Talep</option>
-          <option value="kiralama">Gelinlik Kiralama</option>
-          <option value="ozel-dikim">Özel Tasarım</option>
-          <option value="aksesuar">Aksesuar Sorusu</option>
+          <option value="randevu">Randevu Talebi</option>
+          <option value="cilt">Cilt Bakımı</option>
+          <option value="hydrafacial">Hydrafacial</option>
+          <option value="epilasyon">Lazer Epilasyon</option>
+          <option value="kas-kirpik">Kaş & Kirpik</option>
+          <option value="kalici-makyaj">Kalıcı Makyaj</option>
+          <option value="el-ayak">Manikür & Pedikür</option>
+          <option value="fiyat">Fiyat / Kampanya</option>
           <option value="diger">Diğer</option>
         </select>
       </motion.div>

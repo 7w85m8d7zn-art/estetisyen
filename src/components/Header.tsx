@@ -3,10 +3,8 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
-import { AppointmentModal } from './AppointmentModal'
 
 export function Header() {
-  const [isModalOpen, setIsModalOpen] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   useEffect(() => {
@@ -51,13 +49,13 @@ export function Header() {
               Ana Sayfa
             </Link>
             <Link href="/koleksiyonlar" className="text-sm hover:text-rose transition-colors">
-              Koleksiyon
+              Hizmetler
             </Link>
             <Link href="/hakkimizda" className="text-sm hover:text-rose transition-colors">
               Hakkımızda
             </Link>
             <Link href="/iletisim" className="text-sm hover:text-rose transition-colors">
-              Randevu Oluştur
+              İletişim & Randevu
             </Link>
           </nav>
 
@@ -152,7 +150,7 @@ export function Header() {
                       className="text-lg font-medium py-2.5 border-b border-gray-100 hover:text-rose transition-colors"
                       onClick={() => setIsMenuOpen(false)}
                     >
-                      Koleksiyon
+                      Hizmetler
                     </Link>
                     <Link
                       href="/hakkimizda"
@@ -177,14 +175,6 @@ export function Header() {
           </>
         )}
       </AnimatePresence>
-
-      <AppointmentModal
-        isOpen={isModalOpen}
-        onClose={() => {
-          setIsModalOpen(false)
-          setIsMenuOpen(false)
-        }}
-      />
     </>
   )
 }
