@@ -1,254 +1,153 @@
 'use client'
 
-import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { useMemo, useState } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
 import { Product, products } from '@/data/products'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
-import { StickyButtons } from '@/components/StickyButtons'
+import { SeoSync } from '@/components/providers/SeoSync'
+import { useLocale } from '@/components/providers/LocaleProvider'
+import { Button } from '@/components/ui/Button'
+import { Badge } from '@/components/ui/Badge'
+import { Card } from '@/components/ui/Card'
+import { createWhatsappLink } from '@/lib/contact'
 
 interface ProductDetailClientProps {
   product: Product
 }
 
 export function ProductDetailClient({ product }: ProductDetailClientProps) {
-  const [selectedImage, setSelectedImage] = useState(0)
-  const [selectedColor, setSelectedColor] = useState(product?.colors?.[0] || '')
-  const [selectedSize, setSelectedSize] = useState('')
+  const { content, locale } = useLocale()
+  const [activeImage, setActiveImage] = useState(product.image)
 
-  const whatsappMessage = encodeURIComponent(
-    `Merhaba, ${product.name} hizmeti hakkında bilgi almak istiyorum.\nFiyat, süre ve müsaitlik hakkında yardımcı olur musunuz?`
+  const relatedProducts = useMemo(
+    () => products.filter((item) => item.slug !== product.slug).slice(0, 3),
+    [product.slug]
   )
 
-  const number = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '905306249382').replace(/\D/g, '')
-  const whatsappLink = `https://wa.me/${number}?text=${whatsappMessage}`
-
-  const categoryLabel =
-    product.category === 'cilt'
-      ? 'Cilt Bakımı'
-      : product.category === 'epilasyon'
-        ? 'Epilasyon'
-        : product.category === 'kas-kirpik'
-          ? 'Kaş & Kirpik'
-          : product.category === 'kalici-makyaj'
-            ? 'Kalıcı Makyaj'
-            : 'El & Ayak'
+  const whatsappLink = createWhatsappLink(`Merhaba, ${product.name} hizmeti hakkında detaylı bilgi almak istiyorum.`)
+  const productVideoHeading = locale === 'tr' ? 'Hizmete Özel Video' : 'Service-Specific Video'
 
   return (
     <>
+      <SeoSync page="product" />
       <Header />
-      <main className="min-h-screen bg-cream pt-32 pb-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-            {/* Gallery */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              {/* Main Image */}
-              <div className="relative h-96 md:h-[500px] overflow-hidden rounded-lg mb-4 bg-gray-100">
-                <img
-                  src={product.images?.[selectedImage] || product.images?.[0]}
-                  alt={product.name}
-                  className="w-full h-full object-cover"
-                />
+      <main className="pt-28">
+        <section className="section-space pt-12 pb-10">
+          <div className="container grid gap-8 lg:grid-cols-[1fr,1fr]">
+            <Card className="overflow-hidden">
+              <div className="relative aspect-[4/3] border-b border-slate-200 bg-slate-100">
+                <Image src={activeImage} alt={product.name} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />
               </div>
-
-              {/* Thumbnail Gallery (only show if there are multiple) */}
-              {product.images?.length > 1 && (
-                <div className="grid grid-cols-4 gap-2">
-                  {product.images.map((image, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setSelectedImage(index)}
-                      className={`relative h-24 rounded-lg overflow-hidden transition-all ${
-                        selectedImage === index
-                          ? 'ring-2 ring-rose-500'
-                          : 'opacity-60 hover:opacity-100'
-                      }`}
-                      aria-label={`Görsel ${index + 1}`}
-                    >
-                      <img
-                        src={image}
-                        alt={`${product.name} ${index + 1}`}
-                        className="w-full h-full object-cover"
-                      />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </motion.div>
-
-            {/* Details */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="flex flex-col"
-            >
-              {/* Title & Category */}
-              <div className="mb-6">
-                <div className="inline-block bg-black/70 text-white px-4 py-2 rounded-full text-xs font-semibold mb-4">
-                  {categoryLabel}
-                </div>
-                <h1 className="text-4xl md:text-5xl font-serif font-bold mb-4">{product.name}</h1>
-                <p className="text-gray-600 text-lg">{product.description}</p>
+              <div className="grid grid-cols-3 gap-2 p-3">
+                {[product.image, ...product.gallery].slice(0, 3).map((image) => (
+                  <button
+                    key={image}
+                    type="button"
+                    onClick={() => setActiveImage(image)}
+                    className="relative aspect-[4/3] overflow-hidden rounded-lg border border-slate-200"
+                  >
+                    <Image src={image} alt={`${product.name} thumbnail`} fill className="object-cover" sizes="160px" />
+                  </button>
+                ))}
               </div>
+            </Card>
 
-              {/* Tags */}
-              {product.tags?.length > 0 && (
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {product.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="bg-gray-200 text-gray-800 px-3 py-1 rounded-full text-sm"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              )}
+            <div className="space-y-6">
+              <Badge>{product.name}</Badge>
+              <h1 className="text-3xl font-semibold leading-tight text-slate-900 md:text-4xl">{product.shortDescription}</h1>
+              <p className="text-slate-600 leading-relaxed">{product.description}</p>
 
-              {/* Price */}
-              <div className="mb-6 pb-6 border-b">
-                <p className="text-gray-600 text-sm mb-2">Hizmet Başlangıç Fiyatı</p>
-                <p className="text-5xl font-serif font-bold">
-                  ₺{Number(product.priceFrom).toLocaleString('tr-TR')}
-                </p>
-                <p className="text-gray-600 text-sm mt-2">Seçilen hizmet için başlangıç fiyatıdır</p>
-              </div>
-
-              {/* Option Selection */}
-              {product.colors?.length > 0 && (
-                <div className="mb-6">
-                  <label className="block text-sm font-semibold mb-3">Seçenek</label>
-                  <div className="flex flex-wrap gap-3">
-                    {product.colors.map((color) => (
-                      <button
-                        key={color}
-                        onClick={() => setSelectedColor(color)}
-                        className={`min-w-[140px] h-11 px-4 rounded-lg border-2 transition-all flex items-center justify-center text-sm font-medium ${
-                          selectedColor === color
-                            ? 'border-rose-500 bg-rose-500/10'
-                            : 'border-gray-300 hover:border-gray-400'
-                        }`}
-                      >
-                        {color}
-                      </button>
+              <div className="grid gap-4 md:grid-cols-2">
+                <Card className="space-y-3 p-5">
+                  <h2 className="text-lg font-semibold text-slate-900">{content.productPage.overviewTitle}</h2>
+                  <p className="text-sm text-slate-600">{product.estimatedDuration}</p>
+                  <p className="text-sm text-slate-600">{product.resultTimeline}</p>
+                  <ul className="space-y-2 text-sm text-slate-600">
+                    {product.highlights.map((item) => (
+                      <li key={item} className="flex items-start gap-2">
+                        <span className="mt-0.5 text-accent-700">●</span>
+                        <span>{item}</span>
+                      </li>
                     ))}
-                  </div>
-                </div>
-              )}
+                  </ul>
+                </Card>
 
-              {/* Region / Package */}
-              {product.sizes?.length > 0 && (
-                <div className="mb-6">
-                  <label className="block text-sm font-semibold mb-3">Bölge / Paket</label>
-                  <div className="flex flex-wrap gap-3">
-                    {product.sizes.map((size) => (
-                      <button
-                        key={size}
-                        onClick={() => setSelectedSize(size)}
-                        className={`min-w-[140px] h-11 px-4 rounded-lg border-2 transition-all flex items-center justify-center text-sm font-semibold ${
-                          selectedSize === size
-                            ? 'border-rose-500 bg-rose-500/10'
-                            : 'border-gray-300 hover:border-gray-400'
-                        }`}
-                      >
-                        {size}
-                      </button>
+                <Card className="space-y-3 p-5">
+                  <h3 className="text-lg font-semibold text-slate-900">{content.productPage.processTitle}</h3>
+                  <ol className="space-y-2 text-sm text-slate-600">
+                    {content.productPage.processItems.map((item) => (
+                      <li key={item}>{item}</li>
                     ))}
-                  </div>
-                </div>
-              )}
+                  </ol>
+                </Card>
+              </div>
 
-              {/* CTA */}
-              <div className="flex flex-col sm:flex-row gap-4 mt-auto pt-6">
-                <motion.a
-                  href={whatsappLink}
+              <Card className="space-y-3 p-5">
+                <h3 className="text-lg font-semibold text-slate-900">{content.productPage.followupTitle}</h3>
+                <ul className="space-y-2 text-sm text-slate-600">
+                  {content.productPage.followupItems.map((item) => (
+                    <li key={item} className="flex items-start gap-2">
+                      <span className="mt-0.5 text-accent-700">✓</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+
+              <Card className="space-y-3 overflow-hidden p-5">
+                <h3 className="text-lg font-semibold text-slate-900">{productVideoHeading}</h3>
+                <p className="text-sm text-slate-600">{product.video.description}</p>
+                <div className="relative aspect-video overflow-hidden rounded-xl border border-slate-200">
+                  <Image
+                    src={product.video.poster}
+                    alt={product.video.title}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                  />
+                </div>
+                <a
+                  href={product.video.embedUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="btn btn-primary flex-1 flex items-center justify-center gap-2 text-sm md:text-base py-3 md:py-4 px-4 md:px-6"
+                  className="inline-flex items-center text-sm font-semibold text-accent-700 hover:text-accent-800"
                 >
-                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.272-.099-.47-.148-.67.15-.23.381-.921 1.226-1.129 1.48-.215.255-.42.27-.715.09-.295-.189-1.243-.459-2.37-1.475-.874-.778-1.464-1.742-1.635-2.038-.16-.296-.017-.458.12-.606.123-.122.294-.314.442-.471.149-.157.198-.256.297-.416.1-.162.049-.305-.024-.429-.073-.123-.67-1.616-.92-2.206-.247-.609-.5-.52-.67-.529-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.076 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347" />
-                  </svg>
-                  WhatsApp'tan Sor
-                </motion.a>
-              </div>
+                  {product.video.title} →
+                </a>
+              </Card>
 
-              {/* Additional Info */}
-              <div className="mt-8 pt-8 border-t">
-                <h3 className="font-semibold mb-4">Hizmet Detayları</h3>
-                <ul className="space-y-3 text-gray-600 text-sm">
-                  <li className="flex items-start gap-3">
-                    <span>✓</span>
-                    <span>Uzman değerlendirme ile planlanan profesyonel uygulama</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span>✓</span>
-                    <span>Cilt/İhtiyaç analizi ve kişiye özel öneriler sunulur</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span>✓</span>
-                    <span>Hijyen odaklı uygulama ve kaliteli ürün kullanımı standarttır</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span>✓</span>
-                    <span>İşlem sonrası bakım önerileri ve ev rutini tavsiyeleri paylaşılır</span>
-                  </li>
-                </ul>
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Related */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="mt-20"
-          >
-            <h2 className="text-3xl font-serif font-bold mb-8">Diğer Hizmetler</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {products
-                .filter((p) => p.id !== product.id && p.category === product.category)
-                .slice(0, 4)
-                .map((relatedProduct) => (
-                  <motion.div
-                    key={relatedProduct.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.6 }}
-                  >
-                    <a href={`/urun/${relatedProduct.slug}`} className="group cursor-pointer">
-                      <div className="relative h-64 overflow-hidden rounded-lg mb-3 bg-gray-100">
-                        <img
-                          src={relatedProduct.images?.[0]}
-                          alt={relatedProduct.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      </div>
-                      <h3 className="font-serif font-bold text-sm group-hover:text-rose-500 transition-colors">
-                        {relatedProduct.name}
-                      </h3>
-                      <p className="text-rose-500 text-sm">
-                        ₺{Number(relatedProduct.priceFrom).toLocaleString('tr-TR')}
-                      </p>
-                    </a>
-                  </motion.div>
-                ))}
+              <Button href={whatsappLink} target="_blank" rel="noopener noreferrer" className="w-full md:w-auto">
+                {content.common.freeAnalysis}
+              </Button>
             </div>
-          </motion.div>
-        </div>
+          </div>
+        </section>
+
+        <section className="section-space pt-6">
+          <div className="container space-y-6">
+            <h2 className="text-2xl font-semibold text-slate-900">{content.productPage.relatedTitle}</h2>
+            <div className="grid gap-5 md:grid-cols-3">
+              {relatedProducts.map((item) => (
+                <Card key={item.id} className="overflow-hidden">
+                  <div className="relative aspect-[4/3] border-b border-slate-200">
+                    <Image src={item.image} alt={item.name} fill className="object-cover" sizes="(max-width: 768px) 100vw, 33vw" />
+                  </div>
+                  <div className="space-y-2 p-4 md:p-5">
+                    <h3 className="text-base font-semibold text-slate-900">{item.name}</h3>
+                    <p className="text-sm leading-relaxed text-slate-600">{item.shortDescription}</p>
+                    <Link href={`/urun/${item.slug}`} className="text-sm font-semibold text-accent-700 hover:text-accent-800">
+                      {content.common.detail} →
+                    </Link>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
       </main>
       <Footer />
-      <StickyButtons />
     </>
   )
 }

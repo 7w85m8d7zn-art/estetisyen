@@ -1,415 +1,95 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { useMemo, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
-import { products } from '@/data/products'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
-import { StickyButtons } from '@/components/StickyButtons'
+import { SeoSync } from '@/components/providers/SeoSync'
+import { useLocale } from '@/components/providers/LocaleProvider'
+import { ContactBandSection } from '@/components/sections/Contact'
+import { Card } from '@/components/ui/Card'
+import { Tabs } from '@/components/ui/Tabs'
+import { products } from '@/data/products'
 
-type SortOption = 'featured' | 'price-low' | 'price-high' | 'newest'
+type ProductCategory = 'all' | 'dhi' | 'beard' | 'eyebrow' | 'aesthetic'
 
 export default function KoleksiyonPage() {
-  const [search, setSearch] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState<
-    'all' | 'cilt' | 'epilasyon' | 'kas-kirpik' | 'kalici-makyaj' | 'el-ayak'
-  >('all')
-  const [selectedColor, setSelectedColor] = useState<string | null>(null)
-  const [selectedSize, setSelectedSize] = useState<string | null>(null)
-  const [sortBy, setSortBy] = useState<SortOption>('featured')
-  const [isFilterOpen, setIsFilterOpen] = useState(false)
+  const { locale, content } = useLocale()
+  const [activeCategory, setActiveCategory] = useState<ProductCategory>('all')
 
-  // Get unique values for filters
-  const allColors = Array.from(new Set(products.flatMap(p => p.colors)))
-  const allSizes = Array.from(new Set(products.flatMap(p => p.sizes)))
-
-  // Filter and sort products
-  const filteredProducts = useMemo(() => {
-    let result = products.filter(product => {
-      const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase()) ||
-                           product.description.toLowerCase().includes(search.toLowerCase())
-      const matchesCategory = selectedCategory === 'all' || product.category === selectedCategory
-      const matchesColor = !selectedColor || product.colors.includes(selectedColor)
-      const matchesSize = !selectedSize || product.sizes.includes(selectedSize)
-
-      return matchesSearch && matchesCategory && matchesColor && matchesSize
-    })
-
-    // Sort
-    switch (sortBy) {
-      case 'price-low':
-        result.sort((a, b) => a.priceFrom - b.priceFrom)
-        break
-      case 'price-high':
-        result.sort((a, b) => b.priceFrom - a.priceFrom)
-        break
-      case 'newest':
-        result = [...result].reverse()
-        break
-      case 'featured':
-      default:
-        break
-    }
-
-    return result
-  }, [search, selectedCategory, selectedColor, selectedSize, sortBy])
-
-  useEffect(() => {
-    if (!isFilterOpen) return
-
-    const prevBodyOverflow = document.body.style.overflow
-    const prevHtmlOverflow = document.documentElement.style.overflow
-    document.body.style.overflow = 'hidden'
-    document.documentElement.style.overflow = 'hidden'
-
-    return () => {
-      document.body.style.overflow = prevBodyOverflow
-      document.documentElement.style.overflow = prevHtmlOverflow
-    }
-  }, [isFilterOpen])
-
-  const activeFilterCount =
-    (search ? 1 : 0) +
-    (selectedCategory !== 'all' ? 1 : 0) +
-    (selectedColor ? 1 : 0) +
-    (selectedSize ? 1 : 0)
-
-  const clearFilters = () => {
-    setSearch('')
-    setSelectedCategory('all')
-    setSelectedColor(null)
-    setSelectedSize(null)
+  const categoryLabels: Record<ProductCategory, string> = {
+    all: locale === 'tr' ? 'Tümü' : 'All',
+    dhi: 'DHI',
+    beard: locale === 'tr' ? 'Sakal' : 'Beard',
+    eyebrow: locale === 'tr' ? 'Kaş' : 'Eyebrow',
+    aesthetic: locale === 'tr' ? 'Planlama' : 'Planning',
   }
 
-  const getCategoryLabel = (cat: typeof selectedCategory) => {
-    if (cat === 'all') return 'Tümü'
-    if (cat === 'cilt') return 'Cilt Bakımı'
-    if (cat === 'epilasyon') return 'Epilasyon'
-    if (cat === 'kas-kirpik') return 'Kaş & Kirpik'
-    if (cat === 'kalici-makyaj') return 'Kalıcı Makyaj'
-    return 'El & Ayak'
-  }
-
-  const FiltersContent = (
-    <div className="space-y-6">
-      {/* Search */}
-      <div>
-        <label className="block text-sm font-semibold mb-3">Ara</label>
-        <input
-          type="text"
-          placeholder="Hizmet adı..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500"
-        />
-      </div>
-
-      {/* Category Filter */}
-      <div>
-        <label className="block text-sm font-semibold mb-3">Kategori</label>
-        <div className="space-y-2">
-          {(['all', 'cilt', 'epilasyon', 'kas-kirpik', 'kalici-makyaj', 'el-ayak'] as const).map((cat) => (
-            <label key={cat} className="flex items-center cursor-pointer">
-              <input
-                type="radio"
-                name="category"
-                checked={selectedCategory === cat}
-                onChange={() => setSelectedCategory(cat)}
-                className="w-4 h-4 text-rose-500"
-              />
-              <span className="ml-3 text-sm">
-                {getCategoryLabel(cat)}
-              </span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* Color Filter */}
-      <div>
-        <label className="block text-sm font-semibold mb-3">Seçenek</label>
-        <div className="space-y-2">
-          {allColors.map((color) => (
-            <label key={color} className="flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                checked={selectedColor === color}
-                onChange={() => setSelectedColor(selectedColor === color ? null : color)}
-                className="w-4 h-4 text-rose-500"
-              />
-              <span className="ml-3 text-sm">{color}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* Size Filter */}
-      <div>
-        <label className="block text-sm font-semibold mb-3">Bölge / Paket</label>
-        <div className="space-y-2">
-          {allSizes.map((size) => (
-            <label key={size} className="flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                checked={selectedSize === size}
-                onChange={() => setSelectedSize(selectedSize === size ? null : size)}
-                className="w-4 h-4 text-rose-500"
-              />
-              <span className="ml-3 text-sm">{size}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* Clear Filters */}
-      <button
-        onClick={clearFilters}
-        className="w-full text-center text-sm text-rose-500 hover:text-rose-600 font-medium transition-colors"
-      >
-        Filtreleri Temizle
-      </button>
-    </div>
+  const filteredProducts = useMemo(
+    () => products.filter((product) => activeCategory === 'all' || product.category === activeCategory),
+    [activeCategory]
   )
 
   return (
     <>
+      <SeoSync page="collections" />
       <Header />
-      <main className="min-h-screen bg-cream pt-24 md:pt-32 pb-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Page Title */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="mb-12"
-          >
-            <h1 className="text-3xl md:text-5xl font-serif font-bold mb-3 md:mb-4">Hizmetlerimiz</h1>
-            <p className="text-gray-600 text-lg">
-              {filteredProducts.length} hizmet bulundu
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-            {/* Sidebar - Filters */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="lg:col-span-1 hidden lg:block"
-            >
-              <div className="bg-white p-6 rounded-lg sticky top-24">
-                {FiltersContent}
-              </div>
-            </motion.div>
-
-            {/* Main Content */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="lg:col-span-3"
-            >
-              {/* Mobile Toolbar (Filter + Sort) */}
-              <div className="mb-6 flex items-center gap-3 lg:hidden">
-                <button
-                  type="button"
-                  onClick={() => setIsFilterOpen(true)}
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium"
-                >
-                  Filtrele
-                  {activeFilterCount > 0 && (
-                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gray-900 px-2 text-xs font-semibold text-white">
-                      {activeFilterCount}
-                    </span>
-                  )}
-                </button>
-
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 text-sm"
-                >
-                  <option value="featured">Öne Çıkanlar</option>
-                  <option value="price-low">En Ucuz</option>
-                  <option value="price-high">En Pahalı</option>
-                  <option value="newest">En Yeni</option>
-                </select>
-              </div>
-
-              {/* Desktop Sort */}
-              <div className="mb-8 hidden lg:flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <label className="text-sm font-medium">Sırala:</label>
-                  <select
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as SortOption)}
-                    className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500"
-                  >
-                    <option value="featured">Öne Çıkanlar</option>
-                    <option value="price-low">En Ucuz</option>
-                    <option value="price-high">En Pahalı</option>
-                    <option value="newest">En Yeni</option>
-                  </select>
+      <main className="pt-28">
+        <section className="section-space pb-10">
+          <div className="container space-y-8">
+            <Card className="overflow-hidden">
+              <div className="grid lg:grid-cols-[1.1fr,0.9fr]">
+                <div className="space-y-3 p-6 md:p-8 lg:p-10">
+                  <h1 className="text-3xl font-semibold text-slate-900 md:text-5xl">{content.collectionsPage.title}</h1>
+                  <p className="max-w-xl text-slate-600">{content.collectionsPage.subtitle}</p>
+                  <p className="text-sm font-medium text-accent-700">DHI • Beard • Eyebrow • Medical Tourism</p>
+                </div>
+                <div className="relative min-h-[220px] border-t border-slate-200 lg:border-l lg:border-t-0">
+                  <Image
+                    src="/esterbo/photos/service-dhi.jpg"
+                    alt="DHI hair transplant"
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 1024px) 100vw, 45vw"
+                  />
                 </div>
               </div>
+            </Card>
 
-              {/* Products Grid */}
-              {filteredProducts.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-                  {filteredProducts.map((product, index) => (
-                    <motion.div
-                      key={product.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.6, delay: index * 0.05 }}
-                    >
-                      <Link href={`/urun/${product.slug}`}>
-                        <div className="group cursor-pointer">
-                          {/* Image */}
-                          <div className="relative h-96 overflow-hidden rounded-lg mb-4 bg-gray-100">
-                            <img
-                              src={product.images[0]}
-                              alt={product.name}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                            />
-                          <div className="absolute top-4 right-4 bg-black/70 text-white px-4 py-2 rounded-full text-xs font-semibold">
-                            {product.category === 'cilt'
-                              ? 'Cilt Bakımı'
-                              : product.category === 'epilasyon'
-                                ? 'Epilasyon'
-                                : product.category === 'kas-kirpik'
-                                  ? 'Kaş & Kirpik'
-                                  : product.category === 'kalici-makyaj'
-                                    ? 'Kalıcı Makyaj'
-                                    : 'El & Ayak'}
-                          </div>
-                          </div>
+            <Tabs
+              activeTab={activeCategory}
+              onChange={(tab) => setActiveCategory(tab as ProductCategory)}
+              tabs={Object.entries(categoryLabels).map(([id, label]) => ({ id, label }))}
+            />
 
-                          {/* Content */}
-                          <h3 className="text-xl font-serif font-bold mb-2 group-hover:text-rose-500 transition-colors">
-                            {product.name}
-                          </h3>
-                          <p className="text-gray-600 text-sm mb-4">
-                            {product.description.substring(0, 60)}...
-                          </p>
-
-                          {/* Options */}
-                          <div className="flex flex-wrap gap-2 mb-4">
-                            {product.colors.slice(0, 3).map((opt) => (
-                              <span
-                                key={opt}
-                                className="inline-flex items-center rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700"
-                              >
-                                {opt}
-                              </span>
-                            ))}
-                          </div>
-
-                          <div className="flex items-end justify-between">
-                            <div>
-                              <p className="text-gray-500 text-sm">Hizmet başlangıç fiyatı</p>
-                              <p className="text-2xl font-serif font-bold">₺{product.priceFrom.toLocaleString('tr-TR')}</p>
-                            </div>
-                            <motion.button
-                              whileHover={{ scale: 1.1 }}
-                              className="w-10 h-10 rounded-full bg-gray-900 text-white flex items-center justify-center"
-                            >
-                              →
-                            </motion.button>
-                          </div>
-                        </div>
-                      </Link>
-                    </motion.div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-20">
-                  <p className="text-gray-600 text-lg">Arama kriterlerinize uygun hizmet bulunamadı.</p>
-                  <button
-                    onClick={() => {
-                      setSearch('')
-                      setSelectedCategory('all')
-                      setSelectedColor(null)
-                      setSelectedSize(null)
-                    }}
-                    className="mt-4 text-rose-500 hover:text-rose-600 font-medium transition-colors"
-                  >
-                    Filtreleri Sıfırla
-                  </button>
-                </div>
-              )}
-            </motion.div>
-          </div>
-
-          <AnimatePresence>
-            {isFilterOpen && (
-              <>
-                <motion.div
-                  className="fixed left-0 top-0 w-screen h-screen z-[70] bg-black/50 lg:hidden"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  onClick={() => setIsFilterOpen(false)}
-                />
-
-                <motion.div
-                  className="fixed left-0 right-0 bottom-0 z-[80] lg:hidden bg-white rounded-t-2xl shadow-2xl"
-                  initial={{ y: 32, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: 32, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <div className="px-5 pt-5 pb-6 max-h-[80vh] overflow-y-auto">
-                    <div className="flex items-center justify-between mb-4">
-                      <h2 className="text-lg font-semibold">Filtreler</h2>
-                      <button
-                        type="button"
-                        onClick={() => setIsFilterOpen(false)}
-                        className="inline-flex items-center justify-center rounded-md border border-gray-200 bg-white px-3 py-2"
-                        aria-label="Filtreleri kapat"
-                      >
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                          <path
-                            d="M6 6l12 12M18 6L6 18"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                          />
-                        </svg>
-                      </button>
+            <div className="grid gap-5 md:grid-cols-2">
+              {filteredProducts.map((product) => (
+                <Card key={product.id} className="overflow-hidden">
+                  <div className="grid gap-4 p-4 sm:grid-cols-[220px,1fr] sm:gap-5 sm:p-5">
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-slate-200 bg-slate-100 sm:aspect-auto sm:h-full">
+                      <Image src={product.image} alt={product.name} fill className="object-cover" sizes="(max-width: 768px) 100vw, 240px" />
                     </div>
-
-                    {FiltersContent}
-
-                    <div className="mt-6 flex gap-3">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          clearFilters()
-                        }}
-                        className="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium"
-                      >
-                        Temizle
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setIsFilterOpen(false)}
-                        className="flex-1 rounded-lg bg-gray-900 text-white px-4 py-3 text-sm font-medium"
-                      >
-                        Uygula
-                      </button>
+                    <div className="flex flex-col justify-between gap-4">
+                      <div>
+                        <h2 className="text-xl font-semibold text-slate-900">{product.name}</h2>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-600">{product.shortDescription}</p>
+                        <p className="mt-3 text-xs font-medium uppercase tracking-[0.1em] text-slate-500">{product.estimatedDuration}</p>
+                      </div>
+                      <Link href={`/urun/${product.slug}`} className="text-sm font-semibold text-accent-700 hover:text-accent-800">
+                        {content.common.detail} →
+                      </Link>
                     </div>
                   </div>
-                </motion.div>
-              </>
-            )}
-          </AnimatePresence>
-        </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <ContactBandSection />
       </main>
       <Footer />
-      <StickyButtons />
     </>
   )
 }

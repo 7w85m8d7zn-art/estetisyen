@@ -1,180 +1,128 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
-import { AnimatePresence, motion } from 'framer-motion'
+import clsx from 'clsx'
+import { useLocale } from '@/components/providers/LocaleProvider'
+import { Button } from '@/components/ui/Button'
+import { createWhatsappLink } from '@/lib/contact'
 
 export function Header() {
+  const { locale, setLocale, content } = useLocale()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
-  useEffect(() => {
-    if (!isMenuOpen) return
-
-    const prevBodyOverflow = document.body.style.overflow
-    const prevBodyOverflowX = document.body.style.overflowX
-    const prevHtmlOverflow = document.documentElement.style.overflow
-    const prevHtmlOverflowX = document.documentElement.style.overflowX
-
-    document.body.style.overflow = 'hidden'
-    document.body.style.overflowX = 'hidden'
-    document.documentElement.style.overflow = 'hidden'
-    document.documentElement.style.overflowX = 'hidden'
-
-    return () => {
-      document.body.style.overflow = prevBodyOverflow
-      document.body.style.overflowX = prevBodyOverflowX
-      document.documentElement.style.overflow = prevHtmlOverflow
-      document.documentElement.style.overflowX = prevHtmlOverflowX
-    }
-  }, [isMenuOpen])
+  const whatsappLink = createWhatsappLink('Merhaba, ücretsiz analiz için bilgi almak istiyorum.')
 
   return (
-    <>
-    <header className="sticky top-0 z-50 bg-cream/95 backdrop-blur border-b border-gray-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          {/* Logo */}
-          <Link
-            href="/"
-            className="text-2xl font-serif font-bold tracking-wide"
-            onClick={() => setIsMenuOpen(false)}
-          >
-            Dijital Showroom
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur">
+      <div className="container flex h-20 items-center justify-between gap-6">
+        <Link href="/" className="flex items-center gap-2" onClick={() => setIsMenuOpen(false)}>
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-accent-600 text-sm font-semibold text-white">e</span>
+          <div>
+            <p className="text-lg font-semibold leading-none text-slate-900">esterbo</p>
+            <p className="text-[11px] font-medium text-slate-500">DHI & Medical Tourism</p>
+          </div>
+        </Link>
 
-          </Link>
+        <nav className="hidden items-center gap-6 lg:flex">
+          {content.nav.links.map((item) => (
+            <Link key={item.href + item.label} href={item.href} className="text-sm font-medium text-slate-700 hover:text-accent-700">
+              {item.label}
+            </Link>
+          ))}
+        </nav>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
-            <Link href="/" className="text-sm hover:text-rose transition-colors">
-              Ana Sayfa
-            </Link>
-            <Link href="/koleksiyonlar" className="text-sm hover:text-rose transition-colors">
-              Hizmetler
-            </Link>
-            <Link href="/hakkimizda" className="text-sm hover:text-rose transition-colors">
-              Hakkımızda
-            </Link>
-            <Link href="/iletisim" className="text-sm hover:text-rose transition-colors">
-              İletişim & Randevu
-            </Link>
-          </nav>
-
-          {/* Right actions (mobile + desktop) */}
-          <div className="flex items-center gap-3">
-
-            {/* Hamburger (mobile) */}
-            <motion.button
+        <div className="hidden items-center gap-3 lg:flex">
+          <div className="inline-flex rounded-full border border-slate-200 p-1">
+            <button
               type="button"
-              aria-label={isMenuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
-              aria-expanded={isMenuOpen}
-              onClick={() => setIsMenuOpen((v) => !v)}
-              whileTap={{ scale: 0.95 }}
-              className="md:hidden inline-flex items-center justify-center rounded-md border border-gray-200 bg-white/70 backdrop-blur px-3 py-2"
-            >
-              {isMenuOpen ? (
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path
-                    d="M6 6l12 12M18 6L6 18"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              ) : (
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path
-                    d="M4 7h16M4 12h16M4 17h16"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                </svg>
+              onClick={() => setLocale('tr')}
+              className={clsx(
+                'rounded-full px-3 py-1 text-xs font-semibold transition-colors',
+                locale === 'tr' ? 'bg-accent-600 text-white' : 'text-slate-600'
               )}
-            </motion.button>
+            >
+              TR
+            </button>
+            <button
+              type="button"
+              onClick={() => setLocale('en')}
+              className={clsx(
+                'rounded-full px-3 py-1 text-xs font-semibold transition-colors',
+                locale === 'en' ? 'bg-accent-600 text-white' : 'text-slate-600'
+              )}
+            >
+              EN
+            </button>
+          </div>
+          <Button href={whatsappLink} target="_blank" rel="noopener noreferrer" size="sm">
+            {content.nav.cta}
+          </Button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsMenuOpen((state) => !state)}
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 lg:hidden"
+          aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+        >
+          <span className="text-lg text-slate-700">{isMenuOpen ? '×' : '☰'}</span>
+        </button>
+      </div>
+
+      {isMenuOpen && (
+        <div className="border-t border-slate-200 bg-white lg:hidden">
+          <div className="container space-y-5 py-5">
+            <nav className="flex flex-col gap-3">
+              {content.nav.links.map((item) => (
+                <Link
+                  key={item.href + item.label}
+                  href={item.href}
+                  className="text-sm font-medium text-slate-700"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+
+            <div className="flex items-center justify-between">
+              <div className="inline-flex rounded-full border border-slate-200 p-1">
+                <button
+                  type="button"
+                  onClick={() => setLocale('tr')}
+                  className={clsx(
+                    'rounded-full px-3 py-1 text-xs font-semibold transition-colors',
+                    locale === 'tr' ? 'bg-accent-600 text-white' : 'text-slate-600'
+                  )}
+                >
+                  TR
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLocale('en')}
+                  className={clsx(
+                    'rounded-full px-3 py-1 text-xs font-semibold transition-colors',
+                    locale === 'en' ? 'bg-accent-600 text-white' : 'text-slate-600'
+                  )}
+                >
+                  EN
+                </button>
+              </div>
+
+              <Button
+                href={whatsappLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                size="sm"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                {content.nav.cta}
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </header>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {isMenuOpen && (
-          <>
-            <motion.div
-              className="fixed left-0 top-0 w-screen h-screen z-[55] bg-black/55 md:hidden"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsMenuOpen(false)}
-            />
-
-            <div className="fixed left-0 top-0 w-screen h-screen z-[60] md:hidden flex items-start justify-center pt-28 pointer-events-none">
-              <motion.div
-                className="w-[92vw] max-w-[380px] bg-white shadow-2xl rounded-2xl overflow-hidden pointer-events-auto -translate-y-8"
-                initial={{ opacity: 0, scale: 0.96, y: 10 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96, y: 10 }}
-                transition={{ duration: 0.18 }}
-              >
-              <div className="flex flex-col max-h-[70vh]">
-                <div className="h-20 px-5 flex items-center justify-between border-b border-gray-100">
-                  <span className="text-base font-medium">Menü</span>
-                  <button
-                    type="button"
-                    aria-label="Menüyü kapat"
-                    onClick={() => setIsMenuOpen(false)}
-                    className="inline-flex items-center justify-center rounded-md border border-gray-200 bg-white px-3 py-2"
-                  >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path
-                        d="M6 6l12 12M18 6L6 18"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </button>
-                </div>
-
-                <div className="px-5 py-5 overflow-y-auto bg-white max-h-[calc(70vh-5rem)]">
-                  <nav className="flex flex-col">
-                    <Link
-                      href="/"
-                      className="text-lg font-medium py-2.5 border-b border-gray-100 hover:text-rose transition-colors"
-                      onClick={() => setIsMenuOpen(false)}
-                    >
-                      Ana Sayfa
-                    </Link>
-                    <Link
-                      href="/koleksiyonlar"
-                      className="text-lg font-medium py-2.5 border-b border-gray-100 hover:text-rose transition-colors"
-                      onClick={() => setIsMenuOpen(false)}
-                    >
-                      Hizmetler
-                    </Link>
-                    <Link
-                      href="/hakkimizda"
-                      className="text-lg font-medium py-2.5 border-b border-gray-100 hover:text-rose transition-colors"
-                      onClick={() => setIsMenuOpen(false)}
-                    >
-                      Hakkımızda
-                    </Link>
-                    <Link
-                      href="/iletisim"
-                      className="text-lg font-medium py-2.5 border-b border-gray-100 hover:text-rose transition-colors"
-                      onClick={() => setIsMenuOpen(false)}
-                    >
-                      İletişim
-                    </Link>
-                  </nav>
-
-                </div>
-              </div>
-              </motion.div>
-            </div>
-          </>
-        )}
-      </AnimatePresence>
-    </>
   )
 }

@@ -10,30 +10,24 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        serif: ['Playfair Display', 'serif'],
-        sans: ['Inter', 'sans-serif'],
+        sans: ['var(--font-body)', 'sans-serif'],
+        heading: ['var(--font-heading)', 'sans-serif'],
       },
       colors: {
-        cream: '#FAF9F7',
-        beige: '#E8DCC8',
-        rose: '#2C3E50',
-      },
-      animation: {
-        fadeIn: 'fadeIn 0.6s ease-in',
-        slideUp: 'slideUp 0.6s ease-out',
-      },
-      keyframes: {
-        fadeIn: {
-          '0%': { opacity: '0' },
-          '100%': { opacity: '1' },
-        },
-        slideUp: {
-          '0%': { opacity: '0', transform: 'translateY(20px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
+        page: 'var(--page)',
+        surface: 'var(--surface)',
+        'surface-muted': 'var(--surface-muted)',
+        accent: {
+          50: 'var(--accent-50)',
+          100: 'var(--accent-100)',
+          200: 'var(--accent-200)',
+          600: 'var(--accent-600)',
+          700: 'var(--accent-700)',
         },
       },
     },
   },
   plugins: [],
 }
+
 export default config

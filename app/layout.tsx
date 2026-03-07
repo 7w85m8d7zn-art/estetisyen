@@ -1,9 +1,24 @@
 import type { Metadata } from 'next'
+import { Inter, Manrope } from 'next/font/google'
 import './globals.css'
+import { LocaleProvider } from '@/components/providers/LocaleProvider'
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-body',
+  display: 'swap',
+})
+
+const manrope = Manrope({
+  subsets: ['latin'],
+  variable: '--font-heading',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
-  title: 'Dijital Showroom - Estetik & Güzellik Merkezi',
-  description: 'Estetik ve güzellik merkezi için modern web sitesi',
+  title: 'esterbo | DHI Hair Transplant & Medical Tourism',
+  description:
+    'Istanbul based DHI hair transplant and medical tourism coordination. Contact esterbo for free analysis via WhatsApp.',
   icons: {
     icon: '/favicon.ico?v=1',
     shortcut: '/favicon.ico?v=1',
@@ -18,11 +33,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="tr">
-      <head>
-        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-      </head>
-      <body className="bg-cream text-gray-900 font-sans antialiased">
-        {children}
+      <body className={`${inter.variable} ${manrope.variable} bg-page text-slate-900 antialiased`}>
+        <LocaleProvider>{children}</LocaleProvider>
       </body>
     </html>
   )

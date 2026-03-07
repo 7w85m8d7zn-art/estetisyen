@@ -1,57 +1,47 @@
-'use client'
-
-import { motion } from 'framer-motion'
 import Link from 'next/link'
+import { useLocale } from '@/components/providers/LocaleProvider'
+import { createWhatsappLink, defaultEmail, defaultPhone, instagramProfileUrl } from '@/lib/contact'
 
 export function Footer() {
+  const { content } = useLocale()
+  const whatsappLink = createWhatsappLink('Merhaba, detaylı bilgi almak istiyorum.')
+
   return (
-    <footer className="bg-gray-900 text-white py-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
-          {/* Brand */}
-          <div>
-            <h3 className="text-2xl font-serif font-bold mb-4">Dijital Showroom</h3>
-            <p className="text-gray-400">Profesyonel estetik ve güzellik merkezi</p>
-          </div>
+    <footer className="mt-20 border-t border-slate-200 bg-white">
+      <div className="container grid gap-10 py-12 md:grid-cols-[1.2fr,1fr,1fr]">
+        <div className="space-y-3">
+          <p className="text-xl font-semibold text-slate-900">esterbo</p>
+          <p className="max-w-sm text-sm text-slate-600">{content.footer.description}</p>
+        </div>
 
-          {/* Links */}
-          <div>
-            <h4 className="font-semibold mb-4">Hizmetler</h4>
-            <ul className="space-y-2 text-gray-400 text-sm">
-              <li><Link href="/koleksiyonlar" className="hover:text-white transition-colors">Cilt Bakımı</Link></li>
-              <li><Link href="/koleksiyonlar" className="hover:text-white transition-colors">Lazer Epilasyon</Link></li>
-              <li><Link href="/koleksiyonlar" className="hover:text-white transition-colors">Kaş & Kirpik</Link></li>
-              <li><Link href="/koleksiyonlar" className="hover:text-white transition-colors">Kalıcı Makyaj</Link></li>
-            </ul>
-          </div>
-
-          {/* Info */}
-          <div>
-            <h4 className="font-semibold mb-4">Bilgi</h4>
-            <ul className="space-y-2 text-gray-400 text-sm">
-              <li><Link href="/hakkimizda" className="hover:text-white transition-colors">Hakkımızda</Link></li>
-              <li><Link href="/hakkimizda" className="hover:text-white transition-colors">SSS</Link></li>
-            </ul>
-          </div>
-
-          {/* Contact */}
-          <div>
-            <h4 className="font-semibold mb-4">İletişim</h4>
-            <p className="text-gray-400 text-sm mb-3">
-              Kırşehir, Merkez
-            </p>
-            <a href="https://wa.me/905317745680" className="text-gray-400 hover:text-white transition-colors font-medium text-sm">
-              WhatsApp: 0530 624 93 82
-            </a>
+        <div className="space-y-3">
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-slate-500">{content.footer.linksTitle}</p>
+          <div className="flex flex-col gap-2 text-sm text-slate-700">
+            {content.nav.links.map((item) => (
+              <Link key={item.href + item.label} href={item.href} className="hover:text-accent-700">
+                {item.label}
+              </Link>
+            ))}
           </div>
         </div>
 
-        <div className="border-t border-gray-800 pt-8">
-          <p className="text-center text-gray-400 text-sm">
-            © 2026 Dijital Showroom Güzellik Merkezi. Tüm hakları saklıdır.
-          </p>
+        <div className="space-y-3">
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-slate-500">{content.footer.contactTitle}</p>
+          <div className="flex flex-col gap-2 text-sm text-slate-700">
+            <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="hover:text-accent-700">
+              WhatsApp: {defaultPhone}
+            </a>
+            <a href={`mailto:${defaultEmail}`} className="hover:text-accent-700">
+              {defaultEmail}
+            </a>
+            <a href={instagramProfileUrl} target="_blank" rel="noopener noreferrer" className="hover:text-accent-700">
+              Instagram: @esterbo
+            </a>
+            <p>{content.common.istanbul}</p>
+          </div>
         </div>
       </div>
+      <div className="border-t border-slate-200 py-4 text-center text-xs text-slate-500">{content.footer.rights}</div>
     </footer>
   )
 }

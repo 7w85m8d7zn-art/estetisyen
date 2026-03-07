@@ -2,25 +2,30 @@
 
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
-import { HeroSection } from '@/components/HeroSection'
-import { FeaturedGrid } from '@/components/FeaturedGrid'
-import { WhyUsSection } from '@/components/WhyUsSection'
-import { ShowroomSection } from '@/components/ShowroomSection'
-import { StickyButtons } from '@/components/StickyButtons'
-import { products } from '@/data/products'
+import { SeoSync } from '@/components/providers/SeoSync'
+import { HeroSection } from '@/components/sections/Hero'
+import { TrustSection } from '@/components/sections/Trust'
+import { ServicesSection } from '@/components/sections/Services'
+import { TimelineSection } from '@/components/sections/Timeline'
+import { ResultsSection } from '@/components/sections/Results'
+import { VideosSection } from '@/components/sections/Videos'
+import { ContactBandSection } from '@/components/sections/Contact'
 
 export default function Home() {
   return (
     <>
+      <SeoSync page="home" />
       <Header />
       <main>
         <HeroSection />
-        <FeaturedGrid products={products} />
-        <WhyUsSection />
-        <ShowroomSection />
+        <TrustSection />
+        <ServicesSection />
+        <TimelineSection />
+        <ResultsSection />
+        <VideosSection />
+        <ContactBandSection />
       </main>
       <Footer />
-      <StickyButtons />
     </>
   )
 }
