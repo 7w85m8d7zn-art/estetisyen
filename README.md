@@ -61,3 +61,4 @@ npm start
 
 ### Ürün Verileri
 `src/data/products.ts` dosyasında ürünleri yönetin.
+# sacekimi
